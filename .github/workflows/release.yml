@@ -18,8 +18,7 @@ jobs:
     name: ${{ matrix.platform }}
     runs-on: ${{ matrix.os }}
     strategy:
-      # One platform failing must not cancel the other two: a release with two
-      # of three installers beats no release at all.
+      # One platform failing must not hide whether the others build.
       fail-fast: false
       matrix:
         include:
@@ -91,6 +90,19 @@ jobs:
         shell: bash
         run: node scripts/allow-swipe-navigation.mjs
 
+      # Pake announces a download in its own English or Chinese; the script
+      # gives it plain sentences, in Romanian when Orbit's page is. It fails if
+      # util.rs or toast.js has changed shape.
+      - name: Reword the download toasts
+        shell: bash
+        run: node scripts/reword-download-toasts.mjs
+
+      # Pake cannot update the app it builds. This adds the updater on macOS, and
+      # fails if the files it hooks into have changed shape.
+      - name: Add the updater
+        shell: bash
+        run: node scripts/add-updater.mjs
+
       - name: Cache Rust build
         uses: actions/cache@v4
         with:
@@ -143,8 +155,9 @@ jobs:
 
   release:
     needs: build
-    # always(): publish whatever did build, even when one platform failed.
-    if: ${{ always() && github.ref_type == 'tag' }}
+    # Only when every platform built: the app offers whatever is the latest release,
+    # so one with no build for it would be an update that can never be installed.
+    if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -154,7 +167,6 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           files: artifacts/**/*
-          # Guards the case where every platform failed and the release would
-          # otherwise be published empty.
+          # Guards against publishing an empty release.
           fail_on_unmatched_files: true
           generate_release_notes: true

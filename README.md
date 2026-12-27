@@ -77,6 +77,9 @@ across the top of the page, where it sat over the upper half of every button in
 Orbit's page bar, and grants the permission a double-click on Orbit's rows
 needs to zoom the window.
 
+A second window on macOS, opened by a link, keeps the ordinary
+title bar: Pake lets only the main one be dragged by the page.
+
 ## The stylesheet Pake pads with
 
 With the title bar hidden on macOS, Pake appends a stylesheet that pushes the
@@ -104,6 +107,27 @@ on every window's WKWebView right after Pake's `window.rs` builds it. Orbit's
 own page changes are history entries, so the swipe walks them as the browser
 buttons do. Like its siblings the script fails the build if a Pake upgrade has
 moved the line it anchors to.
+
+## What a download says
+
+Pake announces a download with a toast of its own, in English or Chinese picked
+off the system language: "Download successful, saved to download directory~".
+`scripts/reword-download-toasts.mjs` rewrites the three English sentences in
+Pake's `util.rs` to plain ones and teaches `toast.js` to say them in Romanian
+when Orbit's page is, read off `<html lang>`. Like its siblings the script
+fails the build if a Pake upgrade has moved what it anchors to.
+
+## Updates
+
+On macOS the app looks for a newer release shortly after launch and every six
+hours, and under **Check for Updates…** in its menu. **Install & Relaunch** runs
+the same installer again and reopens the app; the sign-in stays. Versions before
+1.3.0 have no updater: install once more by hand. On Linux and Windows,
+reinstalling is the update.
+
+`scripts/add-updater.mjs` adds `native/updater.rs` to Pake's sources and the item
+to its menu. Like its siblings the script fails the build if a Pake upgrade has
+moved what it anchors to.
 
 ## What builds, and where
 
@@ -133,5 +157,4 @@ edge to edge.
 
 Nothing here is signed or notarised: macOS needs the quarantine flag cleared
 (the installer does it) and may still want a right-click → Open the first time,
-and Windows shows a SmartScreen warning. There is no auto-update — reinstalling
-with the same command is the update.
+and Windows shows a SmartScreen warning.
